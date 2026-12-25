@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ôn tập Công nghệ lớp 3</title>
+  <style>
+    :root { --blue:#1769c2; --yellow:#ffd23f; --ink:#17285c; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px; font-family:"Trebuchet MS",Arial,sans-serif; color:var(--ink); background:linear-gradient(135deg,#bfeaff,#fff5bd); }
+    .card { width:min(680px,100%); background:#fff; border:5px solid #fff; border-radius:24px; padding:24px; box-shadow:0 10px 30px #1b2f7a33; }
+    h1 { margin-top:0; color:var(--blue); text-align:center; }
+    label { display:block; margin-bottom:16px; font-weight:700; }
+    input { width:100%; padding:12px; border:3px solid #a9c5ee; border-radius:12px; font-size:18px; }
+    #question { font-size:21px; font-weight:700; margin:18px 0; }
+    .answers { display:grid; gap:10px; }
+    button.answer { padding:14px; border:0; border-radius:12px; background:#eef4ff; color:var(--ink); font-size:17px; text-align:left; cursor:pointer; }
+    button.answer:hover { background:#dce9ff; }
+    .answer.correct { background:#dff7e8; }
+    .answer.wrong { background:#ffe2e2; }
+    #next { display:none; width:100%; margin-top:16px; padding:12px; border:0; border-radius:12px; background:var(--yellow); color:#553500; font-size:18px; font-weight:700; cursor:pointer; }
+    #result { display:none; text-align:center; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Ôn tập Công nghệ lớp 3</h1>
+    <div id="game">
+      <label>Tên học sinh
+        <input id="name" maxlength="40" placeholder="Nhập tên của em">
+      </label>
+      <div id="question"></div>
+      <div class="answers" id="answers"></div>
+      <button id="next">Câu tiếp theo</button>
+    </div>
+    <div id="result">
+      <h2>Kết quả</h2>
+      <p id="score"></p>
+      <button id="again">Làm lại</button>
+    </div>
+  </main>
+  <script>
+    const questions = [
+      ["Cánh quạt điện có tác dụng gì?", ["Làm mát bằng luồng gió", "Chiếu sáng", "Nấu cơm", "Xem phim"], 0],
+      ["Loa là bộ phận phát ra gì?", ["Hình ảnh", "Âm thanh", "Luồng gió", "Ánh sáng"], 1],
+      ["Ti vi còn gọi là gì?", ["Ra-đi-ô", "Máy thu hình", "Đèn học", "Quạt điện"], 1],
+      ["Máy thu thanh còn gọi là gì?", ["Ra-đi-ô", "Máy chiếu", "Ti vi", "Máy in"], 0],
+      ["Trước khi chạm công tắc điện, tay cần ở trạng thái nào?", ["Khô ráo", "Còn ướt", "Nóng", "Dính dầu"], 0],
+      ["Hòn sỏi ven suối là đối tượng gì?", ["Sản phẩm công nghệ", "Đối tượng tự nhiên", "Thiết bị điện", "Dụng cụ học tập"], 1],
+      ["Chiếc xe đạp là gì?", ["Đối tượng tự nhiên", "Sản phẩm công nghệ", "Hiện tượng thời tiết", "Con vật"], 1],
+      ["Bộ phận nào bao quanh cánh quạt?", ["Đế quạt", "Dây nguồn", "Lồng quạt", "Nút điều khiển"], 2],
+      ["Đèn học cần được đặt ở nơi nào?", ["Nơi khô ráo", "Nơi ẩm ướt", "Trong bồn nước", "Gần cốc nước"], 0],
+      ["Khi phát hiện ổ cắm bị nứt, em nên làm gì?", ["Tự sửa", "Cắm thử", "Tránh xa và báo người lớn", "Dùng vật kim loại kiểm tra"], 2]
+    ];
+    let i = 0, score = 0, locked = false;
+    const qEl = document.getElementById("question");
+    const aEl = document.getElementById("answers");
+    const next = document.getElementById("next");
+
+    function render() {
+      locked = false;
+      next.style.display = "none";
+      const q = questions[i];
+      qEl.textContent = "Câu " + (i + 1) + "/10: " + q[0];
+      aEl.innerHTML = "";
+      q[1].forEach((text, n) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = String.fromCharCode(65+n) + ". " + text;
+        button.onclick = () => choose(button, n);
+        aEl.appendChild(button);
+      });
+    }
+    function choose(button, n) {
+      if (locked) return;
+      locked = true;
+      const buttons = [...aEl.children];
+      const correct = questions[i][2];
+      if (n === correct) { button.classList.add("correct"); score++; }
+      else { button.classList.add("wrong"); buttons[correct].classList.add("correct"); }
+      buttons.forEach(b => b.disabled = true);
+      next.style.display = "block";
+    }
+    next.onclick = () => {
+      i++;
+      if (i < questions.length) render();
+      else {
+        const name = document.getElementById("name").value.trim() || "Em";
+        document.getElementById("game").style.display = "none";
+        document.getElementById("result").style.display = "block";
+        document.getElementById("score").textContent = name + " đạt " + score + "/10 câu.";
+      }
+    };
+    document.getElementById("again").onclick = () => location.reload();
+    render();
+  </script>
+</body>
+</html>
